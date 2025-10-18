@@ -15,15 +15,25 @@ import (
 type OPAEvaluator struct {
 	policyPaths []string
 	query       rego.PreparedEvalQuery
+	framework   string
 }
 
 // NewOPAEvaluator creates a new OPA evaluator
 func NewOPAEvaluator(policyPaths []string) (*OPAEvaluator, error) {
+	return NewOPAEvaluatorWithFramework(policyPaths, "soc2")
+}
+
+// NewOPAEvaluatorWithFramework creates a new OPA evaluator for a specific framework
+func NewOPAEvaluatorWithFramework(policyPaths []string, framework string) (*OPAEvaluator, error) {
 	ctx := context.Background()
+
+	// Build query for the specific framework package
+	// e.g., "data.soc2.evaluate" or "data.hipaa.evaluate"
+	queryStr := fmt.Sprintf("data.%s.evaluate", framework)
 
 	// Create Rego query
 	r := rego.New(
-		rego.Query("data.soc2.evaluate"),
+		rego.Query(queryStr),
 		rego.Load(policyPaths, nil),
 	)
 
@@ -36,6 +46,7 @@ func NewOPAEvaluator(policyPaths []string) (*OPAEvaluator, error) {
 	return &OPAEvaluator{
 		policyPaths: policyPaths,
 		query:       query,
+		framework:   framework,
 	}, nil
 }
 
