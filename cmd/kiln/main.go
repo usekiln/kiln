@@ -49,6 +49,7 @@ func handleScan(args []string) {
 	format := "cli"
 	outputFile := ""
 	quiet := false
+	framework := "soc2" // Default framework
 
 	var paths []string
 
@@ -60,11 +61,25 @@ func handleScan(args []string) {
 			if i+1 < len(args) {
 				format = args[i+1]
 				i++
+			} else {
+				fmt.Println("❌ Error: --format requires a value")
+				os.Exit(1)
 			}
 		case "--output", "-o":
 			if i+1 < len(args) {
 				outputFile = args[i+1]
 				i++
+			} else {
+				fmt.Println("❌ Error: --output requires a value")
+				os.Exit(1)
+			}
+		case "--framework":
+			if i+1 < len(args) {
+				framework = args[i+1]
+				i++
+			} else {
+				fmt.Println("❌ Error: --framework requires a value")
+				os.Exit(1)
 			}
 		case "--quiet", "-q":
 			quiet = true
@@ -74,9 +89,15 @@ func handleScan(args []string) {
 		default:
 			if !strings.HasPrefix(arg, "-") {
 				paths = append(paths, arg)
+			} else {
+				fmt.Printf("❌ Unknown flag: %s\n", arg)
+				os.Exit(1)
 			}
 		}
 	}
+
+	// DEBUG: Remove after testing
+	fmt.Printf("DEBUG: paths=%v, framework=%s\n", paths, framework)
 
 	if len(paths) == 0 {
 		fmt.Println("❌ Error: no path specified")
@@ -85,8 +106,8 @@ func handleScan(args []string) {
 		os.Exit(1)
 	}
 
-	// Initialize scanner
-	s, err := scanner.New([]string{"policies/soc2"})
+	// Initialize scanner with selected framework
+	s, err := scanner.NewWithFramework(scanner.Framework(framework), nil)
 	if err != nil {
 		fmt.Printf("❌ Error initializing scanner: %v\n", err)
 		os.Exit(1)
@@ -164,6 +185,9 @@ func printUsage() {
 	fmt.Println("  # Export results as JSON")
 	fmt.Println("  kiln scan main.tf --format json --output report.json")
 	fmt.Println()
+	fmt.Println("  # Scan with specific framework")
+	fmt.Println("  kiln scan main.tf --framework soc2")
+	fmt.Println()
 	fmt.Println("  # Get help for a specific command")
 	fmt.Println("  kiln help scan")
 	fmt.Println()
@@ -189,6 +213,9 @@ func printScanHelp() {
 	fmt.Println("  -o, --output <file>      Write output to file instead of stdout")
 	fmt.Println("                           Required for html format")
 	fmt.Println()
+	fmt.Println("  --framework <name>       Compliance framework to use (soc2, hipaa, fedramp)")
+	fmt.Println("                           Default: soc2")
+	fmt.Println()
 	fmt.Println("  -q, --quiet              Only output errors (for CI/CD)")
 	fmt.Println()
 	fmt.Println("  -h, --help               Show this help message")
@@ -208,6 +235,9 @@ func printScanHelp() {
 	fmt.Println()
 	fmt.Println("  # Generate HTML report")
 	fmt.Println("  kiln scan . --format html --output report.html")
+	fmt.Println()
+	fmt.Println("  # Scan with specific framework")
+	fmt.Println("  kiln scan main.tf --framework soc2")
 	fmt.Println()
 	fmt.Println("  # Quiet mode for CI (only exit code matters)")
 	fmt.Println("  kiln scan . --quiet")
