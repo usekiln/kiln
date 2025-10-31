@@ -130,6 +130,7 @@ func parseOPAResults(results rego.ResultSet) *Result {
 }
 
 // parseFinding converts OPA finding to Finding struct
+// UPDATED: Now generates ID for each finding
 func parseFinding(data interface{}) *Finding {
 	m, ok := data.(map[string]interface{})
 	if !ok {
@@ -153,6 +154,9 @@ func parseFinding(data interface{}) *Finding {
 	if remediation, ok := m["remediation"].(string); ok {
 		finding.Remediation = remediation
 	}
+
+	// Generate deterministic ID based on control, resource, and message
+	finding.ID = GenerateFindingID(finding.Control, finding.Resource, finding.Message)
 
 	return finding
 }

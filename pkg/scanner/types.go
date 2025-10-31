@@ -3,6 +3,11 @@
 
 package scanner
 
+import (
+	"crypto/sha256"
+	"fmt"
+)
+
 // Result represents the output of a compliance scan
 type Result struct {
 	Score      int       `json:"score"`
@@ -14,11 +19,22 @@ type Result struct {
 
 // Finding represents a single compliance check result
 type Finding struct {
+	ID          string `json:"id"` // Unique identifier for this finding
 	Control     string `json:"control"`
 	Severity    string `json:"severity"`
 	Resource    string `json:"resource"`
 	Message     string `json:"message"`
 	Remediation string `json:"remediation,omitempty"`
+}
+
+// GenerateFindingID creates a deterministic ID for a finding
+// This ensures the same violation always gets the same ID
+func GenerateFindingID(control, resource, message string) string {
+	// Create a deterministic hash from key properties
+	data := fmt.Sprintf("%s:%s:%s", control, resource, message)
+	hash := sha256.Sum256([]byte(data))
+	// Use first 16 chars of hex for readability
+	return fmt.Sprintf("%x", hash)[:16]
 }
 
 // TerraformData represents parsed Terraform configuration

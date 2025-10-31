@@ -4,7 +4,7 @@
 # Variables
 BINARY_NAME=kiln
 BUILD_DIR=bin
-MAIN_PATH=cmd/kiln/main.go
+CMD_DIR=cmd/kiln
 
 # Default target
 help:
@@ -22,11 +22,11 @@ help:
 	@echo "  make fmt                - Format code"
 	@echo "  make lint               - Run linter"
 
-# Build the CLI
+# Build the CLI - UPDATED to include all files in cmd/kiln
 build:
 	@echo "🔨 Building $(BINARY_NAME)..."
 	@mkdir -p $(BUILD_DIR)
-	go build -o $(BUILD_DIR)/$(BINARY_NAME) $(MAIN_PATH)
+	go build -o $(BUILD_DIR)/$(BINARY_NAME) ./$(CMD_DIR)
 	@echo "✅ Built: $(BUILD_DIR)/$(BINARY_NAME)"
 
 # Run basic example
@@ -70,6 +70,18 @@ run-multifile-specific: build
 		echo "❌ Required files not found in testdata/multifile/"; \
 	fi
 
+# Test auto-fix functionality
+test-fix: build
+	@echo "🔧 Testing auto-fix on example.tf..."
+	@echo ""
+	@if [ -f "testdata/example.tf" ]; then \
+		cp testdata/example.tf testdata/example.tf.original; \
+		./$(BUILD_DIR)/$(BINARY_NAME) fix testdata/example.tf --dry-run || true; \
+		mv testdata/example.tf.original testdata/example.tf; \
+	else \
+		echo "❌ testdata/example.tf not found"; \
+	fi
+
 # List all policies
 policies:
 	@echo "📋 Available SOC2 Policies:"
@@ -85,7 +97,7 @@ policies:
 	@echo "  • CC8.1 - Change Management"
 	@echo ""
 	@echo "Policy Files:"
-	@ls -1 policies/soc2/*.rego | sed 's/policies\/soc2\//  • /'
+	@ls -1 policies/soc2/*.rego 2>/dev/null | sed 's/policies\/soc2\//  • /' || echo "  (policies directory not found)"
 
 # Run tests
 test:
@@ -102,7 +114,7 @@ test-coverage:
 # Install to GOPATH
 install:
 	@echo "📦 Installing $(BINARY_NAME)..."
-	go install $(MAIN_PATH)
+	go install ./$(CMD_DIR)
 	@echo "✅ Installed to $(shell go env GOPATH)/bin/$(BINARY_NAME)"
 
 # Clean build artifacts
@@ -163,3 +175,4 @@ demo: build
 ci: deps fmt lint test build run-comprehensive
 	@echo ""
 	@echo "✅ CI checks passed!"
+	
