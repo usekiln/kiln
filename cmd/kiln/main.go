@@ -29,6 +29,12 @@ func main() {
 			os.Exit(1)
 		}
 		handleScan(os.Args[2:])
+	case "fix":
+		if len(os.Args) < 3 {
+			printFixHelp()
+			os.Exit(1)
+		}
+		handleFix(os.Args[2:])
 	case "version", "-v", "--version":
 		fmt.Printf("kiln v%s\n", version)
 	case "help", "-h", "--help":
@@ -96,9 +102,6 @@ func handleScan(args []string) {
 		}
 	}
 
-	// DEBUG: Remove after testing
-	fmt.Printf("DEBUG: paths=%v, framework=%s\n", paths, framework)
-
 	if len(paths) == 0 {
 		fmt.Println("❌ Error: no path specified")
 		fmt.Println()
@@ -152,6 +155,8 @@ func handleHelpCommand(topic string) {
 	switch topic {
 	case "scan":
 		printScanHelp()
+	case "fix":
+		printFixHelp()
 	default:
 		fmt.Printf("No help available for: %s\n\n", topic)
 		printUsage()
@@ -169,6 +174,7 @@ func printUsage() {
 	fmt.Println()
 	fmt.Println("COMMANDS:")
 	fmt.Println("  scan         Scan Terraform files for compliance issues")
+	fmt.Println("  fix			Automatically fix findings")
 	fmt.Println("  version      Show version information")
 	fmt.Println("  help         Show help for a command")
 	fmt.Println()
@@ -187,6 +193,13 @@ func printUsage() {
 	fmt.Println()
 	fmt.Println("  # Scan with specific framework")
 	fmt.Println("  kiln scan main.tf --framework soc2")
+	fmt.Println()
+	fmt.Println()
+	fmt.Println("  # Fix findings automatically")
+	fmt.Println("  kiln fix main.tf")
+	fmt.Println()
+	fmt.Println("  # Preview fixes without applying them")
+	fmt.Println("  kiln fix main.tf --dry-run")
 	fmt.Println()
 	fmt.Println("  # Get help for a specific command")
 	fmt.Println("  kiln help scan")
